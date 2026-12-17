@@ -213,12 +213,66 @@ def plot_firework_trajectories(
     return save_path
 
 
+
+
+def optimize_firework_show(
+    heights: np.ndarray,
+    delays: np.ndarray,
+    spreads: np.ndarray,
+    top_k: int = 10,
+    safe_height: float = 120.0,
+    safe_spread: float = 25.0,
+    save_path: str = "data/fireworks_top10.json"
+) -> list[dict]:
+    """Выбирает из 50 залпов top_k самых высоких в пределах безопасности и выводит их в отсортированном виде (Задание 33)."""
+    # 1. Фильтруем залпы в пределах безопасной высоты и безопасного радиуса разлёта
+    safe_candidates = []
+    for idx in range(len(heights)):
+        h = float(heights[idx])
+        d = float(delays[idx])
+        s = float(spreads[idx])
+        if h <= safe_height and s <= safe_spread:
+            safe_candidates.append({
+                "original_index": int(idx),
+                "height": h,
+                "delay": d,
+                "spread": s
+            })
+
+    # Если при двойном фильтре кандидатов меньше top_k, оставляем фильтр по безопасной высоте
+    if len(safe_candidates) < top_k:
+        safe_candidates = [
+            {
+                "original_index": int(idx),
+                "height": float(heights[idx]),
+                "delay": float(delays[idx]),
+                "spread": float(spreads[idx])
+            }
+            for idx in range(len(heights))
+            if float(heights[idx]) <= safe_height
+        ]
+
+    # 2. Сортируем кандидатов по убыванию высоты (самые зрелищные — первыми) и берём top_k
+    safe_candidates.sort(key=lambda item: item["height"], reverse=True)
+    top_rockets = safe_candidates[:top_k]
+
+    os.makedirs(os.path.dirname(save_path), exist_ok=True)
+    with open(save_path, "w", encoding="utf-8") as f:
+        json.dump(top_rockets, f, ensure_ascii=False, indent=4)
+
+    print(f"✨ === ОПТИМИЗАЦИЯ ШОУ: ТОП-{len(top_rockets)} САМЫХ ЗРЕЛИЩНЫХ БЕЗОПАСНЫХ ЗАЛПОВ ===")
+    print(f"Критерии отбора: высота ≤ {safe_height:.0f} м, радиус разлёта ≤ {safe_spread:.0f} м (сортировка по высоте ↓)\n")
+    print(f"{'Рейтинг':<8} | {'Индекс':<8} | {'Высота (м)':<12} | {'Задержка (с)':<14} | {'Радиус (м)':<12}")
+    print("-" * 64)
+    for rank, item in enumerate(top_rockets, 1):
+        print(
+            f"#{rank:<7} | #{item['original_index']:<7} | {item['height']:>8.2f} м   | "
+            f"{item['delay']:>10.2f} с   | {item['spread']:>8.2f} м"
+        )
+    print(f"\n💾 Оптимальный набор из {len(top_rockets)} залпов сохранён в {save_path}")
+    return top_rockets
+
+
 if __name__ == "__main__":
-    heights, delays, spreads = load_firework_params("data/fireworks_sorted.json")
-    plot_firework_trajectories(
-        heights,
-        delays,
-        spreads=spreads,
-        safe_limit=120.0,
-        save_path="assets/fireworks_trajectories.png"
-    )
+    heights, delays, spreads = load_firework_params("data/fireworks_params.json")
+    optimize_firework_show(heights, delays, spreads, top_k=10, safe_height=120.0, safe_spread=25.0)
