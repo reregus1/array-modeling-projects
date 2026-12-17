@@ -23,6 +23,27 @@ def calculate_sum_and_mean(arr: np.ndarray | list) -> tuple[float, float]:
     mean_val = float(np.mean(data))
     return total_sum, mean_val
 
+def find_min_max_manual(arr: np.ndarray | list) -> tuple[int, int, int, int]:
+    """Находит минимум, его индекс, максимум и его индекс вручную за один проход без min()/max() (Задание 4)."""
+    if len(arr) == 0:
+        raise ValueError("Массив не должен быть пустым.")
+
+    min_val = int(arr[0])
+    min_idx = 0
+    max_val = int(arr[0])
+    max_idx = 0
+
+    for idx in range(1, len(arr)):
+        current = int(arr[idx])
+        if current < min_val:
+            min_val = current
+            min_idx = idx
+        if current > max_val:
+            max_val = current
+            max_idx = idx
+
+    return min_val, min_idx, max_val, max_idx
+
 def save_array_json(arr: np.ndarray, filepath: str) -> None:
     """Сохраняет одномерный массив в JSON-файл."""
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
@@ -38,8 +59,8 @@ def load_array_json(filepath: str = "data/array_50.json") -> np.ndarray:
 
 if __name__ == "__main__":
     arr_50 = load_array_json("data/array_50.json")
-    total, average = calculate_sum_and_mean(arr_50)
+    min_v, min_i, max_v, max_i = find_min_max_manual(arr_50)
 
-    print(f"📊 Анализ массива из Задания 1 ({len(arr_50)} элементов):")
-    print(f"   • Сумма элементов:          {int(total) if total.is_integer() else total}")
-    print(f"   • Среднее арифметическое:   {average:.2f}")
+    print("🔍 Ручной поиск экстремумов в массиве из Задания 1 (без min() и max()):")
+    print(f"   • Минимальный элемент:  {min_v:>4} (индекс: {min_i})")
+    print(f"   • Максимальный элемент: {max_v:>4} (индекс: {max_i})")
