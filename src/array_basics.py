@@ -105,6 +105,36 @@ def linear_search(arr: np.ndarray | list, target: int) -> int:
             return idx
     return -1
 
+def linear_search_with_steps(arr: np.ndarray | list, target: int) -> tuple[int, int]:
+    """Линейный поиск с подсчётом количества выполненных шагов (сравнений)."""
+    steps = 0
+    for idx in range(len(arr)):
+        steps += 1
+        if int(arr[idx]) == int(target):
+            return idx, steps
+    return -1, steps
+
+def binary_search(sorted_arr: np.ndarray | list, target: int) -> tuple[int, int]:
+    """Бинарный поиск элемента в отсортированном массиве: возвращает (индекс, шаги) (Задание 11)."""
+    left = 0
+    right = len(sorted_arr) - 1
+    steps = 0
+    target_val = int(target)
+
+    while left <= right:
+        steps += 1
+        mid = (left + right) // 2
+        mid_val = int(sorted_arr[mid])
+
+        if mid_val == target_val:
+            return mid, steps
+        elif mid_val < target_val:
+            left = mid + 1
+        else:
+            right = mid - 1
+
+    return -1, steps
+
 def save_array_json(arr: np.ndarray, filepath: str) -> None:
     """Сохраняет одномерный массив в JSON-файл."""
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
@@ -120,12 +150,26 @@ def load_array_json(filepath: str = "data/array_50.json") -> np.ndarray:
 
 if __name__ == "__main__":
     arr_50 = load_array_json("data/array_50.json")
-    existing_target = int(arr_50[15])
-    missing_target = 999
+    sorted_50 = np.sort(arr_50)
 
-    idx_found = linear_search(arr_50, existing_target)
-    idx_missing = linear_search(arr_50, missing_target)
+    print("📈 Отсортированный по возрастанию массив (50 элементов):")
+    print(sorted_50)
 
-    print("🔎 Тестирование функции линейного поиска:")
-    print(f"   • Поиск числа {existing_target:>4} (есть в массиве): индекс = {idx_found}")
-    print(f"   • Поиск числа {missing_target:>4} (нет в массиве):  индекс = {idx_missing}")
+    # Сравниваем линейный и бинарный поиск на элементе ближе к концу и отсутствующем числе
+    target_found = int(sorted_50[42])
+    target_missing = 500
+
+    lin_idx_1, lin_steps_1 = linear_search_with_steps(sorted_50, target_found)
+    bin_idx_1, bin_steps_1 = binary_search(sorted_50, target_found)
+
+    lin_idx_2, lin_steps_2 = linear_search_with_steps(sorted_50, target_missing)
+    bin_idx_2, bin_steps_2 = binary_search(sorted_50, target_missing)
+
+    print("\n⚡ Сравнение количества шагов линейного и бинарного поиска:")
+    print(f"1. Поиск существующего числа {target_found} (индекс {bin_idx_1}):")
+    print(f"   • Линейный поиск: индекс = {lin_idx_1}, шагов = {lin_steps_1}")
+    print(f"   • Бинарный поиск: индекс = {bin_idx_1}, шагов = {bin_steps_1} (быстрее в {lin_steps_1 / bin_steps_1:.1f} раза)")
+
+    print(f"2. Поиск отсутствующего числа {target_missing}:")
+    print(f"   • Линейный поиск: индекс = {lin_idx_2}, шагов = {lin_steps_2}")
+    print(f"   • Бинарный поиск: индекс = {bin_idx_2}, шагов = {bin_steps_2} (быстрее в {lin_steps_2 / bin_steps_2:.1f} раза)")
