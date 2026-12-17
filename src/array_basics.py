@@ -159,6 +159,25 @@ def bubble_sort_visualized(arr: np.ndarray | list, verbose: bool = True) -> list
 
     return data
 
+def selection_sort(arr: np.ndarray | list, verbose: bool = False) -> list[int]:
+    """Сортировка выбором: находит минимальный элемент и меняет местами с первым, вторым и т.д. (Задание 13)."""
+    data = [int(x) for x in arr]
+    n = len(data)
+
+    for i in range(n - 1):
+        min_idx = i
+        for j in range(i + 1, n):
+            if data[j] < data[min_idx]:
+                min_idx = j
+
+        if min_idx != i:
+            data[i], data[min_idx] = data[min_idx], data[i]
+
+        if verbose:
+            print(f"   Шаг {i + 1:>2} (минимум {data[i]:>4} -> позиция {i}): {data}")
+
+    return data
+
 def save_array_json(arr: np.ndarray, filepath: str) -> None:
     """Сохраняет одномерный массив в JSON-файл."""
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
@@ -174,6 +193,8 @@ def load_array_json(filepath: str = "data/array_50.json") -> np.ndarray:
 
 if __name__ == "__main__":
     arr_50 = load_array_json("data/array_50.json")
-    sample = arr_50[:12]
-    sorted_sample = bubble_sort_visualized(sample, verbose=True)
-    print(f"\n🎯 Итоговый отсортированный срез: {sorted_sample}")
+    print("🎯 Пошаговая демонстрация сортировки выбором (первые 10 элементов):")
+    selection_sort(arr_50[:10], verbose=True)
+
+    full_sorted = selection_sort(arr_50, verbose=False)
+    print(f"\n✅ Полный массив из Задания 1 (50 элементов) после сортировки выбором:\n{full_sorted}")
