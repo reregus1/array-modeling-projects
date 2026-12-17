@@ -98,6 +98,13 @@ def reverse_array_manual(arr: np.ndarray | list) -> np.ndarray:
 
     return result
 
+def linear_search(arr: np.ndarray | list, target: int) -> int:
+    """Выполняет линейный поиск числа target в массиве и возвращает его индекс или -1 (Задание 10)."""
+    for idx in range(len(arr)):
+        if int(arr[idx]) == int(target):
+            return idx
+    return -1
+
 def save_array_json(arr: np.ndarray, filepath: str) -> None:
     """Сохраняет одномерный массив в JSON-файл."""
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
@@ -113,9 +120,12 @@ def load_array_json(filepath: str = "data/array_50.json") -> np.ndarray:
 
 if __name__ == "__main__":
     arr_50 = load_array_json("data/array_50.json")
-    reversed_50 = reverse_array_manual(arr_50)
+    existing_target = int(arr_50[15])
+    missing_target = 999
 
-    print("🔁 Реверс массива вручную (без reverse() и срезов [::-1]):")
-    print(f"   • Исходный (первые 10):    {arr_50[:10]}")
-    print(f"   • Развёрнутый (последние 10): {reversed_50[-10:]}")
-    print(f"\n📋 Полный развёрнутый массив:\n{reversed_50}")
+    idx_found = linear_search(arr_50, existing_target)
+    idx_missing = linear_search(arr_50, missing_target)
+
+    print("🔎 Тестирование функции линейного поиска:")
+    print(f"   • Поиск числа {existing_target:>4} (есть в массиве): индекс = {idx_found}")
+    print(f"   • Поиск числа {missing_target:>4} (нет в массиве):  индекс = {idx_missing}")
