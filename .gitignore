@@ -1,2 +1,73 @@
+# Кэш и скомпилированные файлы Python
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Кэш тестов, линтеров и типизации
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Виртуальные окружения и локальные конфиги
+venv/
+.venv/
+env/
+ENV/
+.env
+.env.*
+config.local.*
+settings.local.*
+*.local.json
+*.local.yaml
+
+# Временные файлы и чекпоинты Jupyter / Colab
+.ipynb_checkpoints/
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+*.log
+
+# Большие файлы данных и бинарные дампы
+*.npy
+*.npz
+*.pkl
+*.pickle
+*.h5
+*.hdf5
+*.parquet
+*.feather
+*.sqlite
+*.db
+*.zip
+*.tar.gz
+data/raw/
+data/*_large.*
+
+# Системные файлы ОС и настройки IDE
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
