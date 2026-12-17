@@ -61,6 +61,11 @@ def count_elements_by_sign(arr: np.ndarray | list) -> dict[str, int]:
             counts["нулевые"] += 1
     return counts
 
+def filter_even_elements(arr: np.ndarray | list) -> np.ndarray:
+    """Возвращает новый массив, содержащий только чётные элементы исходного массива (Задание 6)."""
+    data = np.asarray(arr)
+    return data[data % 2 == 0]
+
 def save_array_json(arr: np.ndarray, filepath: str) -> None:
     """Сохраняет одномерный массив в JSON-файл."""
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
@@ -76,7 +81,8 @@ def load_array_json(filepath: str = "data/array_50.json") -> np.ndarray:
 
 if __name__ == "__main__":
     arr_50 = load_array_json("data/array_50.json")
-    sign_counts = count_elements_by_sign(arr_50)
+    even_arr = filter_even_elements(arr_50)
 
-    print("📊 Подсчёт элементов массива по знаку (словарь):")
-    print(sign_counts)
+    print(f"🔢 Фильтрация чётных элементов из массива Задания 1:")
+    print(f"   • Длина нового массива: {len(even_arr)}")
+    print(f"   • Содержимое: {even_arr}")
