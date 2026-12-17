@@ -14,18 +14,32 @@ def generate_formula_array(size: int = 20) -> np.ndarray:
     indices = np.arange(size)
     return indices ** 2 - 5 * indices + 3
 
+def calculate_sum_and_mean(arr: np.ndarray | list) -> tuple[float, float]:
+    """Возвращает сумму элементов массива и его среднее арифметическое (Задание 3)."""
+    data = np.asarray(arr)
+    if data.size == 0:
+        return 0.0, 0.0
+    total_sum = float(np.sum(data))
+    mean_val = float(np.mean(data))
+    return total_sum, mean_val
+
 def save_array_json(arr: np.ndarray, filepath: str) -> None:
     """Сохраняет одномерный массив в JSON-файл."""
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
     with open(filepath, "w", encoding="utf-8") as f:
         json.dump(arr.tolist(), f, ensure_ascii=False, indent=4)
 
-if __name__ == "__main__":
-    formula_arr = generate_formula_array(size=20)
-    save_array_json(formula_arr, "data/formula_array.json")
+def load_array_json(filepath: str = "data/array_50.json") -> np.ndarray:
+    """Загружает массив из JSON-файла."""
+    if not os.path.exists(filepath):
+        return generate_random_array()
+    with open(filepath, "r", encoding="utf-8") as f:
+        return np.array(json.load(f))
 
-    print("📐 Массив из 20 элементов по формуле a[i] = i^2 - 5*i + 3:")
-    print(formula_arr)
-    print("\n📋 Поэлементный вывод (индекс -> значение):")
-    for idx, val in enumerate(formula_arr):
-        print(f"   a[{idx:>2}] = {val:>4}")
+if __name__ == "__main__":
+    arr_50 = load_array_json("data/array_50.json")
+    total, average = calculate_sum_and_mean(arr_50)
+
+    print(f"📊 Анализ массива из Задания 1 ({len(arr_50)} элементов):")
+    print(f"   • Сумма элементов:          {int(total) if total.is_integer() else total}")
+    print(f"   • Среднее арифметическое:   {average:.2f}")
