@@ -224,13 +224,45 @@ def remove_duplicates(arr: np.ndarray | list) -> np.ndarray:
     return np.array(unique_items)
 
 
+
+
+def merge_sorted_arrays(arr1: np.ndarray | list, arr2: np.ndarray | list) -> np.ndarray:
+    """Сливает два отсортированных массива в один без дополнительной сортировки за O(N + M) (Задание 17)."""
+    i, j = 0, 0
+    n, m = len(arr1), len(arr2)
+    merged: list[int] = []
+
+    while i < n and j < m:
+        if int(arr1[i]) <= int(arr2[j]):
+            merged.append(int(arr1[i]))
+            i += 1
+        else:
+            merged.append(int(arr2[j]))
+            j += 1
+
+    while i < n:
+        merged.append(int(arr1[i]))
+        i += 1
+
+    while j < m:
+        merged.append(int(arr2[j]))
+        j += 1
+
+    return np.array(merged)
+
+
 if __name__ == "__main__":
-    demo = [4, 2, 7, 2, 4, 9, 1, 7, 3]
-    print(f"🧪 Проверка на примере: {demo} -> {remove_duplicates(demo).tolist()}")
+    a = [-15, -3, 0, 12, 45, 88]
+    b = [-20, -3, 5, 19, 45, 100]
+    merged_demo = merge_sorted_arrays(a, b)
+    print("🧪 Тест слияния двух отсортированных массивов (без sort):")
+    print(f"   • Массив A: {a}")
+    print(f"   • Массив B: {b}")
+    print(f"   • Итог:     {merged_demo.tolist()}")
 
     arr_50 = load_array_json("data/array_50.json")
-    unique_50 = remove_duplicates(arr_50)
-    print(f"\n🧹 Удаление дубликатов из массива Задания 1:")
-    print(f"   • Было элементов:  {len(arr_50)}")
-    print(f"   • Стало уникальных: {len(unique_50)} (порядок сохранён)")
-    print(f"   • Результат: {unique_50}")
+    part_1 = np.sort(arr_50[:25])
+    part_2 = np.sort(arr_50[25:])
+    merged_50 = merge_sorted_arrays(part_1, part_2)
+    print(f"\n🔗 Слияние двух отсортированных половин массива из Задания 1 ({len(merged_50)} элементов):")
+    print(merged_50)
