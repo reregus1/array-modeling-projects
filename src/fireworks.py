@@ -313,6 +313,94 @@ def generate_statistical_report(
     return df
 
 
+
+
+def launch_interactive_safety_widget(filepath: str = "data/fireworks_params.json") -> None:
+    """Создаёт интерактивный ползунок ipywidgets для изменения безопасной высоты и пересчёта опасных залпов (Задание 35)."""
+    import ipywidgets as widgets
+    from IPython.display import display
+    import matplotlib.pyplot as plt
+
+    heights, delays, spreads = load_firework_params(filepath)
+
+    slider = widgets.IntSlider(
+        value=120,
+        min=50,
+        max=150,
+        step=1,
+        description="Макс. высота (м):",
+        style={"description_width": "initial"},
+        layout=widgets.Layout(width="520px"),
+        continuous_update=True
+    )
+
+    def on_limit_change(safe_limit: int) -> None:
+        unsafe_indices = np.where(heights > safe_limit)[0]
+        total_count = len(heights)
+        unsafe_count = len(unsafe_indices)
+        unsafe_pct = (unsafe_count / total_count * 100.0) if total_count > 0 else 0.0
+
+        print(f"🛡️ Максимальная безопасная высота: {safe_limit} м")
+        print(f"📊 Количество опасных залпов: {unsafe_count} из {total_count} ({unsafe_pct:.1f}%)")
+        if unsafe_pct > 20.0:
+            print(f"🚨 ПРЕДУПРЕЖДЕНИЕ: ОПАСНО! Доля опасных залпов превышает 20%.")
+        else:
+            print(f"✅ Статус: БЕЗОПАСНО (доля опасных залпов ≤ 20%).")
+
+        if unsafe_count > 0:
+            print(f"📋 Индексы опасных залпов: {unsafe_indices.tolist()}")
+
+        safe_mask = heights <= safe_limit
+        unsafe_mask = ~safe_mask
+
+        fig, ax = plt.subplots(figsize=(9.5, 4.5), facecolor="#FFFFFF")
+        ax.set_facecolor("#F8F8F8")
+
+        ax.scatter(
+            delays[safe_mask],
+            heights[safe_mask],
+            s=spreads[safe_mask] * 3.0,
+            facecolor="#333333",
+            edgecolor="#111111",
+            marker="o",
+            label=f"Безопасные (≤ {safe_limit} м): {int(np.sum(safe_mask))}",
+            zorder=3
+        )
+        ax.scatter(
+            delays[unsafe_mask],
+            heights[unsafe_mask],
+            s=spreads[unsafe_mask] * 3.6,
+            facecolor="#FFFFFF",
+            edgecolor="#000000",
+            linewidth=1.8,
+            marker="^",
+            label=f"Опасные (> {safe_limit} м): {unsafe_count}",
+            zorder=4
+        )
+        ax.axhline(
+            safe_limit,
+            color="#111111",
+            linestyle="--",
+            linewidth=1.8,
+            label=f"Порог безопасности ({safe_limit} м)",
+            zorder=5
+        )
+        ax.axhspan(safe_limit, 165, color="#BDBDBD", alpha=0.22, zorder=0)
+
+        ax.set_xlim(-0.4, 10.4)
+        ax.set_ylim(0, 165)
+        ax.set_xlabel("Время запуска, delay (с)", fontsize=10, fontweight="bold", color="#111111")
+        ax.set_ylabel("Высота взрыва, height (м)", fontsize=10, fontweight="bold", color="#111111")
+        ax.set_title("Интерактивный анализ безопасности залпов (Grayscale)", fontsize=11.5, fontweight="bold", color="#111111")
+        ax.grid(True, linestyle="--", linewidth=0.7, color="#CCCCCC", zorder=0)
+        ax.legend(loc="lower right", frameon=True, facecolor="#FFFFFF", edgecolor="#888888", fontsize=8.8)
+        plt.tight_layout()
+        plt.show()
+
+    ui = widgets.interactive(on_limit_change, safe_limit=slider)
+    display(ui)
+
+
 if __name__ == "__main__":
     heights, delays, spreads = load_firework_params("data/fireworks_params.json")
     df_stats = generate_statistical_report(heights, spreads, csv_path="data/fireworks_stats_report.csv")
