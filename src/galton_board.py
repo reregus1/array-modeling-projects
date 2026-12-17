@@ -5,6 +5,7 @@ import os
 import random
 import numpy as np
 import matplotlib.pyplot as plt
+from scipy.stats import norm
 
 def create_bins(n_bins: int = 15) -> np.ndarray:
     """Создаёт одномерный массив bins размером N (количество столбцов внизу), заполненный нулями (Задание 19)."""
@@ -47,6 +48,15 @@ def normalize_bins(bins: np.ndarray | list) -> np.ndarray:
     if total_balls == 0.0:
         return np.zeros_like(data, dtype=float)
     return data / total_balls
+
+def calculate_theoretical_normal(n_bins: int, p_right: float = 0.5) -> tuple[np.ndarray, float, float]:
+    """Вычисляет теоретические вероятности нормального распределения для каждого столбца (Задание 24)."""
+    rows = n_bins - 1
+    mu = rows * p_right
+    sigma = float(np.sqrt(rows * p_right * (1.0 - p_right)))
+    indices = np.arange(n_bins)
+    theoretical_probs = norm.pdf(indices, loc=mu, scale=sigma)
+    return theoretical_probs, mu, sigma
 
 def plot_galton_histogram(
     bins: np.ndarray,
@@ -104,7 +114,84 @@ def plot_galton_histogram(
     os.makedirs(os.path.dirname(save_path), exist_ok=True)
     plt.savefig(save_path, dpi=150, facecolor="#FFFFFF")
     plt.close(fig)
-    print(f"📊 Столбчатая диаграмма Доски Гальтона (grayscale) сохранена в {save_path}")
+    return save_path
+
+def plot_empirical_vs_theoretical(
+    bins: np.ndarray,
+    p_right: float = 0.5,
+    save_path: str = "assets/galton_theoretical_fit.png"
+) -> str:
+    """Накладывает теоретическую кривую нормального распределения на эмпирическую гистограмму (Задание 24)."""
+    n_bins = len(bins)
+    indices = np.arange(n_bins)
+    empirical_probs = normalize_bins(bins)
+    theoretical_probs, mu, sigma = calculate_theoretical_normal(n_bins, p_right=p_right)
+
+    # Плавная сетка для отрисовки колокола Гаусса
+    x_smooth = np.linspace(0, n_bins - 1, 300)
+    y_smooth = norm.pdf(x_smooth, loc=mu, scale=sigma)
+
+    fig, ax = plt.subplots(figsize=(10.5, 6), facecolor="#FFFFFF")
+    ax.set_facecolor("#F8F8F8")
+
+    # Эмпирическая гистограмма (нормализованная)
+    ax.bar(
+        indices,
+        empirical_probs,
+        color="#9E9E9E",
+        edgecolor="#222222",
+        linewidth=1.1,
+        width=0.75,
+        label="Эмпирическая вероятность (симуляция)",
+        zorder=2
+    )
+
+    # Теоретическая кривая нормального распределения и узловые точки
+    ax.plot(
+        x_smooth,
+        y_smooth,
+        color="#111111",
+        linewidth=2.4,
+        linestyle="-",
+        label=f"Теоретическая кривая Гаусса (μ={mu:.1f}, σ={sigma:.2f})",
+        zorder=4
+    )
+    ax.scatter(
+        indices,
+        theoretical_probs,
+        color="#111111",
+        facecolor="#FFFFFF",
+        edgecolor="#111111",
+        linewidth=1.6,
+        s=42,
+        zorder=5,
+        label="Теоретические вероятности в столбцах"
+    )
+
+    max_y = max(float(np.max(empirical_probs)), float(np.max(y_smooth)))
+    ax.set_xticks(indices)
+    ax.set_ylim(0, max_y * 1.18)
+    ax.set_xlabel("Номер столбца (индекс корзины)", fontsize=11, fontweight="bold", color="#111111")
+    ax.set_ylabel("Вероятность попадания, P(X = k)", fontsize=11, fontweight="bold", color="#111111")
+    ax.set_title(
+        f"Эмпирическая гистограмма и теоретическое нормальное распределение ({int(np.sum(bins))} шариков)",
+        fontsize=12.5,
+        fontweight="bold",
+        color="#111111",
+        pad=14
+    )
+    ax.grid(axis="y", linestyle="--", linewidth=0.7, color="#CCCCCC", zorder=0)
+    ax.legend(loc="upper right", frameon=True, facecolor="#FFFFFF", edgecolor="#888888", fontsize=9.5)
+    ax.tick_params(colors="#222222")
+
+    for spine in ax.spines.values():
+        spine.set_color("#424242")
+
+    plt.tight_layout()
+    os.makedirs(os.path.dirname(save_path), exist_ok=True)
+    plt.savefig(save_path, dpi=150, facecolor="#FFFFFF")
+    plt.close(fig)
+    print(f"📈 График наложения нормального распределения (grayscale) сохранён в {save_path}")
     return save_path
 
 def save_bins_json(bins: np.ndarray, filepath: str = "data/galton_bins_1000.json") -> None:
@@ -121,11 +208,12 @@ if __name__ == "__main__":
         bins = simulate_galton_board(num_balls=1000, rows=14, p_right=0.5, seed=42)
         save_bins_json(bins, "data/galton_bins_1000.json")
 
-    empirical_probs = normalize_bins(bins)
-    save_bins_json(empirical_probs, "data/galton_probs_1000.json")
+    emp_probs = normalize_bins(bins)
+    theo_probs, mu, sigma = calculate_theoretical_normal(len(bins), p_right=0.5)
 
-    print("📊 Эмпирические вероятности попадания шарика в каждый столбец:")
-    for idx, (cnt, prob) in enumerate(zip(bins, empirical_probs)):
-        print(f"   • Столбец {idx:>2}: {int(cnt):>3} шариков -> P = {prob:.4f} ({prob * 100:>5.2f}%)")
+    print(f"📐 Параметры теоретического нормального распределения: μ = {mu:.2f}, σ = {sigma:.4f}")
+    print("\nСравнение вероятностей по столбцам (Эмпирическая vs Теоретическая):")
+    for idx, (ep, tp) in enumerate(zip(emp_probs, theo_probs)):
+        print(f"   • Столбец {idx:>2}: P_эмп = {ep:.4f} | P_теор = {tp:.4f} | Разница = {abs(ep - tp):.4f}")
 
-    print(f"\n✅ Сумма всех эмпирических вероятностей: {np.sum(empirical_probs):.4f}")
+    plot_empirical_vs_theoretical(bins, p_right=0.5, save_path="assets/galton_theoretical_fit.png")
