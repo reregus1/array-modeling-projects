@@ -44,6 +44,23 @@ def find_min_max_manual(arr: np.ndarray | list) -> tuple[int, int, int, int]:
 
     return min_val, min_idx, max_val, max_idx
 
+def count_elements_by_sign(arr: np.ndarray | list) -> dict[str, int]:
+    """Подсчитывает количество положительных, отрицательных и нулевых элементов и возвращает словарь (Задание 5)."""
+    counts = {
+        "положительные": 0,
+        "отрицательные": 0,
+        "нулевые": 0
+    }
+    for item in arr:
+        val = int(item)
+        if val > 0:
+            counts["положительные"] += 1
+        elif val < 0:
+            counts["отрицательные"] += 1
+        else:
+            counts["нулевые"] += 1
+    return counts
+
 def save_array_json(arr: np.ndarray, filepath: str) -> None:
     """Сохраняет одномерный массив в JSON-файл."""
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
@@ -59,8 +76,7 @@ def load_array_json(filepath: str = "data/array_50.json") -> np.ndarray:
 
 if __name__ == "__main__":
     arr_50 = load_array_json("data/array_50.json")
-    min_v, min_i, max_v, max_i = find_min_max_manual(arr_50)
+    sign_counts = count_elements_by_sign(arr_50)
 
-    print("🔍 Ручной поиск экстремумов в массиве из Задания 1 (без min() и max()):")
-    print(f"   • Минимальный элемент:  {min_v:>4} (индекс: {min_i})")
-    print(f"   • Максимальный элемент: {max_v:>4} (индекс: {max_i})")
+    print("📊 Подсчёт элементов массива по знаку (словарь):")
+    print(sign_counts)
