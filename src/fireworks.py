@@ -80,6 +80,34 @@ def analyze_height_safety(
     }
 
 
+
+
+def analyze_spread_safety(
+    spreads: np.ndarray,
+    max_safe_spread: float = 25.0
+) -> dict:
+    """Помечает залпы с радиусом разлёта > 25 м как 'Требует увеличения дистанции' и считает их (Задание 30)."""
+    statuses = [
+        "Требует увеличения дистанции" if float(val) > max_safe_spread else "Норма"
+        for val in spreads
+    ]
+    flagged_indices = [idx for idx, st in enumerate(statuses) if st == "Требует увеличения дистанции"]
+    flagged_count = len(flagged_indices)
+
+    print(f"📏 === АНАЛИЗ БЕЗОПАСНОСТИ ПО РАДИУСУ РАЗЛЁТА (ЛИМИТ: {max_safe_spread} М) ===")
+    print(f"Всего залпов: {len(spreads)} | Помечено «Требует увеличения дистанции»: {flagged_count}\n")
+    print("📋 Список помеченных залпов:")
+    for idx in flagged_indices:
+        print(f"   • Залп #{idx:>2}: радиус = {spreads[idx]:.2f} м -> [{statuses[idx]}]")
+
+    return {
+        "max_safe_spread": max_safe_spread,
+        "statuses": statuses,
+        "flagged_indices": flagged_indices,
+        "flagged_count": flagged_count,
+    }
+
+
 if __name__ == "__main__":
     heights, delays, spreads = load_firework_params("data/fireworks_params.json")
-    analyze_height_safety(heights, safe_limit=120.0, danger_threshold_pct=20.0)
+    analyze_spread_safety(spreads, max_safe_spread=25.0)
