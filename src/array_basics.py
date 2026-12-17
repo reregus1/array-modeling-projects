@@ -72,6 +72,17 @@ def replace_negatives_with_abs(arr: np.ndarray | list) -> np.ndarray:
     result[result < 0] = np.abs(result[result < 0])
     return result
 
+def cyclic_shift_right(arr: np.ndarray | list, shift: int = 3) -> np.ndarray:
+    """Выполняет циклический сдвиг элементов массива вправо на shift позиций (Задание 8)."""
+    data = np.asarray(arr)
+    n = len(data)
+    if n == 0:
+        return data.copy()
+    k = shift % n
+    if k == 0:
+        return data.copy()
+    return np.concatenate((data[-k:], data[:-k]))
+
 def save_array_json(arr: np.ndarray, filepath: str) -> None:
     """Сохраняет одномерный массив в JSON-файл."""
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
@@ -86,8 +97,11 @@ def load_array_json(filepath: str = "data/array_50.json") -> np.ndarray:
         return np.array(json.load(f))
 
 if __name__ == "__main__":
-    arr_50 = load_array_json("data/array_50.json")
-    abs_arr = replace_negatives_with_abs(arr_50)
+    demo = [1, 2, 3, 4, 5]
+    print(f"🧪 Проверка на примере: {demo} -> {cyclic_shift_right(demo, shift=3).tolist()}")
 
-    print("🔄 Изменённый массив (все отрицательные элементы заменены на абсолютные значения):")
-    print(abs_arr)
+    arr_50 = load_array_json("data/array_50.json")
+    shifted_50 = cyclic_shift_right(arr_50, shift=3)
+    print("\n➡️ Циклический сдвиг массива из Задания 1 вправо на 3 позиции:")
+    print(f"   • До сдвига (первые 6):    {arr_50[:6]}")
+    print(f"   • После сдвига (первые 6): {shifted_50[:6]}")
