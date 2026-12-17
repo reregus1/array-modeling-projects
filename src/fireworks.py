@@ -3,6 +3,7 @@
 import json
 import os
 import numpy as np
+import pandas as pd
 
 def generate_firework_params(
     n_rockets: int = 50,
@@ -273,6 +274,45 @@ def optimize_firework_show(
     return top_rockets
 
 
+
+
+def generate_statistical_report(
+    heights: np.ndarray,
+    spreads: np.ndarray,
+    csv_path: str = "data/fireworks_stats_report.csv"
+) -> "pd.DataFrame":
+    """Вычисляет медиану, стандартное отклонение и дисперсию для heights и spreads в таблице Pandas (Задание 34)."""
+    import pandas as pd
+
+    rows = [
+        {
+            "Параметр": "heights (Высота взрыва, м)",
+            "Медиана": round(float(np.median(heights)), 2),
+            "Стандартное отклонение": round(float(np.std(heights, ddof=1)), 2),
+            "Дисперсия": round(float(np.var(heights, ddof=1)), 2),
+            "Минимум": round(float(np.min(heights)), 2),
+            "Максимум": round(float(np.max(heights)), 2),
+        },
+        {
+            "Параметр": "spreads (Радиус разлёта, м)",
+            "Медиана": round(float(np.median(spreads)), 2),
+            "Стандартное отклонение": round(float(np.std(spreads, ddof=1)), 2),
+            "Дисперсия": round(float(np.var(spreads, ddof=1)), 2),
+            "Минимум": round(float(np.min(spreads)), 2),
+            "Максимум": round(float(np.max(spreads)), 2),
+        }
+    ]
+
+    df = pd.DataFrame(rows)
+    os.makedirs(os.path.dirname(csv_path), exist_ok=True)
+    df.to_csv(csv_path, index=False, encoding="utf-8")
+
+    print("📊 === СТАТИСТИЧЕСКИЙ ОТЧЁТ ПО ПАРАМЕТРАМ ФЕЙЕРВЕРКА (PANDAS) ===")
+    print(df.to_string(index=False))
+    print(f"\n💾 Таблица статистического отчёта сохранена в {csv_path}")
+    return df
+
+
 if __name__ == "__main__":
     heights, delays, spreads = load_firework_params("data/fireworks_params.json")
-    optimize_firework_show(heights, delays, spreads, top_k=10, safe_height=120.0, safe_spread=25.0)
+    df_stats = generate_statistical_report(heights, spreads, csv_path="data/fireworks_stats_report.csv")
