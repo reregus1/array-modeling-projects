@@ -19,7 +19,7 @@
 ## Инструкция по запуску
 1. Клонируйте репозиторий:
 ```bash
-git clone https://github.comreregus1/array-modeling-projects.git
+git clone https://github.com/reregus1/array-modeling-projects.git
 cd array-modeling-projects
 ```
 2. Установите зависимости:
