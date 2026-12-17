@@ -66,6 +66,12 @@ def filter_even_elements(arr: np.ndarray | list) -> np.ndarray:
     data = np.asarray(arr)
     return data[data % 2 == 0]
 
+def replace_negatives_with_abs(arr: np.ndarray | list) -> np.ndarray:
+    """Заменяет все отрицательные элементы массива на их абсолютные значения (Задание 7)."""
+    result = np.array(arr, copy=True)
+    result[result < 0] = np.abs(result[result < 0])
+    return result
+
 def save_array_json(arr: np.ndarray, filepath: str) -> None:
     """Сохраняет одномерный массив в JSON-файл."""
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
@@ -81,8 +87,7 @@ def load_array_json(filepath: str = "data/array_50.json") -> np.ndarray:
 
 if __name__ == "__main__":
     arr_50 = load_array_json("data/array_50.json")
-    even_arr = filter_even_elements(arr_50)
+    abs_arr = replace_negatives_with_abs(arr_50)
 
-    print(f"🔢 Фильтрация чётных элементов из массива Задания 1:")
-    print(f"   • Длина нового массива: {len(even_arr)}")
-    print(f"   • Содержимое: {even_arr}")
+    print("🔄 Изменённый массив (все отрицательные элементы заменены на абсолютные значения):")
+    print(abs_arr)
