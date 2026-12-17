@@ -4,6 +4,7 @@ import json
 import os
 import random
 import numpy as np
+import matplotlib.pyplot as plt
 
 def create_bins(n_bins: int = 15) -> np.ndarray:
     """Создаёт одномерный массив bins размером N (количество столбцов внизу), заполненный нулями (Задание 19)."""
@@ -39,6 +40,66 @@ def simulate_galton_board(
 
     return bins
 
+def plot_galton_histogram(
+    bins: np.ndarray,
+    save_path: str = "assets/galton_histogram.png"
+) -> str:
+    """Строит столбчатую диаграмму массива bins строго в оттенках серого (grayscale) (Задание 22)."""
+    indices = np.arange(len(bins))
+    total_balls = int(np.sum(bins))
+
+    fig, ax = plt.subplots(figsize=(10, 5.8), facecolor="#FFFFFF")
+    ax.set_facecolor("#F8F8F8")
+
+    bars = ax.bar(
+        indices,
+        bins,
+        color="#6E6E6E",
+        edgecolor="#111111",
+        linewidth=1.2,
+        width=0.76,
+        zorder=3
+    )
+
+    # Подписи количества шариков над каждым столбцом
+    max_h = max(bins) if len(bins) > 0 else 1
+    for bar, count in zip(bars, bins):
+        if count > 0:
+            ax.text(
+                bar.get_x() + bar.get_width() / 2,
+                count + max_h * 0.015,
+                str(int(count)),
+                ha="center",
+                va="bottom",
+                fontsize=9,
+                fontweight="bold",
+                color="#111111"
+            )
+
+    ax.set_xticks(indices)
+    ax.set_ylim(0, max_h * 1.14)
+    ax.set_xlabel("Номер столбца (индекс корзины)", fontsize=11, fontweight="bold", color="#111111")
+    ax.set_ylabel("Количество шариков", fontsize=11, fontweight="bold", color="#111111")
+    ax.set_title(
+        f"Распределение шариков на Доске Гальтона (N = {total_balls} шариков, Grayscale)",
+        fontsize=13,
+        fontweight="bold",
+        color="#111111",
+        pad=14
+    )
+    ax.grid(axis="y", linestyle="--", linewidth=0.7, color="#CCCCCC", zorder=0)
+    ax.tick_params(colors="#222222")
+
+    for spine in ax.spines.values():
+        spine.set_color("#424242")
+
+    plt.tight_layout()
+    os.makedirs(os.path.dirname(save_path), exist_ok=True)
+    plt.savefig(save_path, dpi=150, facecolor="#FFFFFF")
+    plt.close(fig)
+    print(f"📊 Столбчатая диаграмма Доски Гальтона (grayscale) сохранена в {save_path}")
+    return save_path
+
 def save_bins_json(bins: np.ndarray, filepath: str = "data/galton_bins_1000.json") -> None:
     """Сохраняет результаты распределения по столбцам в JSON-файл."""
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
@@ -46,13 +107,11 @@ def save_bins_json(bins: np.ndarray, filepath: str = "data/galton_bins_1000.json
         json.dump(bins.tolist(), f, ensure_ascii=False, indent=4)
 
 if __name__ == "__main__":
-    M = 14
-    N = M + 1
-    BALLS = 1000
+    if os.path.exists("data/galton_bins_1000.json"):
+        with open("data/galton_bins_1000.json", "r", encoding="utf-8") as f:
+            bins = np.array(json.load(f))
+    else:
+        bins = simulate_galton_board(num_balls=1000, rows=14, p_right=0.5, seed=42)
+        save_bins_json(bins, "data/galton_bins_1000.json")
 
-    bins = simulate_galton_board(num_balls=BALLS, rows=M, p_right=0.5, seed=42)
-    save_bins_json(bins, "data/galton_bins_1000.json")
-
-    print(f"🎯 Массовая симуляция Доски Гальтона ({BALLS} шариков, M = {M} рядов, N = {N} столбцов):")
-    print(f"   • Итоговый массив bins:\n{bins}")
-    print(f"   • Контрольная сумма шариков в корзинах: {int(np.sum(bins))}")
+    plot_galton_histogram(bins, save_path="assets/galton_histogram.png")
