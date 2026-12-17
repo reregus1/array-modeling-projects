@@ -124,16 +124,101 @@ def sync_sort_fireworks_by_delay(
 
     return h_sorted, d_sorted, s_sorted
 
-if __name__ == "__main__":
-    heights, delays, spreads = load_firework_params("data/fireworks_params.json")
-    h_sorted, d_sorted, s_sorted = sync_sort_fireworks_by_delay(heights, delays, spreads)
-    save_firework_params(h_sorted, d_sorted, s_sorted, "data/fireworks_sorted.json")
 
-    print("⏱️ === СИНХРОННАЯ СОРТИРОВКА ЗАЛПОВ ПО ВРЕМЕНИ ЗАПУСКА (SELECTION SORT) ===")
-    print(f"{'Порядок':<8} | {'Задержка (с)':<14} | {'Высота (м)':<12} | {'Радиус (м)':<12}")
-    print("-" * 54)
-    for idx in range(12):
-        print(f"#{idx + 1:<7} | {d_sorted[idx]:>10.2f} с   | {h_sorted[idx]:>8.2f} м   | {s_sorted[idx]:>8.2f} м")
-    print("...")
-    print(f"#{len(d_sorted):<7} | {d_sorted[-1]:>10.2f} с   | {h_sorted[-1]:>8.2f} м   | {s_sorted[-1]:>8.2f} м")
-    print("\n💾 Отсортированные массивы сохранены в data/fireworks_sorted.json")
+
+def plot_firework_trajectories(
+    heights: np.ndarray,
+    delays: np.ndarray,
+    spreads: np.ndarray = None,
+    safe_limit: float = 120.0,
+    save_path: str = "assets/fireworks_trajectories.png"
+) -> str:
+    """Строит график залпов (X — delay, Y — height) с линией безопасной высоты в grayscale (Задание 32)."""
+    import matplotlib.pyplot as plt
+
+    safe_mask = heights <= safe_limit
+    unsafe_mask = ~safe_mask
+
+    fig, ax = plt.subplots(figsize=(10.5, 6), facecolor="#FFFFFF")
+    ax.set_facecolor("#F8F8F8")
+
+    # Вертикальные линии подъёма каждого залпа от земли (0 м) до точки взрыва
+    for d, h in zip(delays, heights):
+        ax.plot([d, d], [0, h], color="#CCCCCC", linewidth=0.9, zorder=1)
+
+    # Безопасные залпы (<= 120 м)
+    sizes_safe = (spreads[safe_mask] * 3.2) if spreads is not None else 60
+    ax.scatter(
+        delays[safe_mask],
+        heights[safe_mask],
+        s=sizes_safe,
+        facecolor="#333333",
+        edgecolor="#111111",
+        linewidth=1.1,
+        marker="o",
+        label=f"Безопасные залпы (≤ {safe_limit:.0f} м): {int(np.sum(safe_mask))} шт.",
+        zorder=3
+    )
+
+    # Залпы с превышением безопасной высоты (> 120 м)
+    sizes_unsafe = (spreads[unsafe_mask] * 3.8) if spreads is not None else 85
+    ax.scatter(
+        delays[unsafe_mask],
+        heights[unsafe_mask],
+        s=sizes_unsafe,
+        facecolor="#FFFFFF",
+        edgecolor="#000000",
+        linewidth=1.8,
+        marker="^",
+        label=f"Превышение лимита (> {safe_limit:.0f} м): {int(np.sum(unsafe_mask))} шт.",
+        zorder=4
+    )
+
+    # Горизонтальная линия максимальной безопасной высоты
+    ax.axhline(
+        safe_limit,
+        color="#111111",
+        linestyle="--",
+        linewidth=1.8,
+        label=f"Максимальная безопасная высота ({safe_limit:.0f} м)",
+        zorder=5
+    )
+
+    # Зона повышенного риска выше 120 м
+    ax.axhspan(safe_limit, 165, color="#BDBDBD", alpha=0.22, zorder=0)
+
+    ax.set_xlim(-0.4, 10.4)
+    ax.set_ylim(0, 165)
+    ax.set_xlabel("Время запуска / задержка, delay (с)", fontsize=11, fontweight="bold", color="#111111")
+    ax.set_ylabel("Высота взрыва, height (м)", fontsize=11, fontweight="bold", color="#111111")
+    ax.set_title(
+        "График залпов фейерверка: время запуска и высота взрыва (Grayscale)",
+        fontsize=13,
+        fontweight="bold",
+        color="#111111",
+        pad=14
+    )
+    ax.grid(True, linestyle="--", linewidth=0.7, color="#CCCCCC", zorder=0)
+    ax.legend(loc="lower right", frameon=True, facecolor="#FFFFFF", edgecolor="#888888", fontsize=9.2)
+    ax.tick_params(colors="#222222")
+
+    for spine in ax.spines.values():
+        spine.set_color("#424242")
+
+    plt.tight_layout()
+    os.makedirs(os.path.dirname(save_path), exist_ok=True)
+    plt.savefig(save_path, dpi=150, facecolor="#FFFFFF")
+    plt.close(fig)
+    print(f"🎆 График траекторий и высот залпов (grayscale) сохранён в {save_path}")
+    return save_path
+
+
+if __name__ == "__main__":
+    heights, delays, spreads = load_firework_params("data/fireworks_sorted.json")
+    plot_firework_trajectories(
+        heights,
+        delays,
+        spreads=spreads,
+        safe_limit=120.0,
+        save_path="assets/fireworks_trajectories.png"
+    )
