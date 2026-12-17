@@ -279,5 +279,97 @@ def compare_ball_counts(
     return mae_by_count
 
 
+
+
+def simulate_biased_galton_board(
+    num_balls: int = 5000,
+    rows: int = 14,
+    p_right: float = 0.7,
+    save_path: str = "assets/galton_biased_07.png"
+) -> dict:
+    """Моделирует смещённую Доску Гальтона (p_right=0.7) и строит гистограмму в grayscale (Задание 26)."""
+    bins = simulate_galton_board(num_balls=num_balls, rows=rows, p_right=p_right, seed=42)
+    emp_probs = normalize_bins(bins)
+    n_bins = len(bins)
+    indices = np.arange(n_bins)
+
+    theo_probs, mu, sigma = calculate_theoretical_normal(n_bins, p_right=p_right)
+    x_smooth = np.linspace(0, n_bins - 1, 300)
+    y_smooth = norm.pdf(x_smooth, loc=mu, scale=sigma)
+
+    # Для наглядности также считаем центр симметричной доски (p=0.5)
+    mu_unbiased = rows * 0.5
+
+    fig, ax = plt.subplots(figsize=(10.5, 6), facecolor="#FFFFFF")
+    ax.set_facecolor("#F8F8F8")
+
+    ax.bar(
+        indices,
+        emp_probs,
+        color="#7A7A7A",
+        edgecolor="#111111",
+        linewidth=1.1,
+        width=0.76,
+        label=f"Смещённая доска (p = {p_right}, N = {num_balls})",
+        zorder=2
+    )
+    ax.plot(
+        x_smooth,
+        y_smooth,
+        color="#111111",
+        linewidth=2.4,
+        label=f"Теоретическая кривая (μ = {mu:.1f}, σ = {sigma:.2f})",
+        zorder=4
+    )
+    ax.axvline(
+        mu,
+        color="#111111",
+        linestyle="--",
+        linewidth=1.5,
+        label=f"Новый центр распределения (μ = {mu:.1f})",
+        zorder=5
+    )
+    ax.axvline(
+        mu_unbiased,
+        color="#888888",
+        linestyle=":",
+        linewidth=1.5,
+        label=f"Центр симметричной доски (μ₀ = {mu_unbiased:.1f})",
+        zorder=3
+    )
+
+    max_y = max(float(np.max(emp_probs)), float(np.max(y_smooth)))
+    ax.set_xticks(indices)
+    ax.set_ylim(0, max_y * 1.22)
+    ax.set_xlabel("Номер столбца (индекс корзины)", fontsize=11, fontweight="bold", color="#111111")
+    ax.set_ylabel("Эмпирическая вероятность", fontsize=11, fontweight="bold", color="#111111")
+    ax.set_title(
+        f"Влияние смещения (Bias): Доска Гальтона при p_right = {p_right} (Grayscale)",
+        fontsize=13,
+        fontweight="bold",
+        color="#111111",
+        pad=14
+    )
+    ax.grid(axis="y", linestyle="--", linewidth=0.7, color="#CCCCCC", zorder=0)
+    ax.legend(loc="upper left", frameon=True, facecolor="#FFFFFF", edgecolor="#888888", fontsize=9.2)
+    ax.tick_params(colors="#222222")
+
+    for spine in ax.spines.values():
+        spine.set_color("#424242")
+
+    plt.tight_layout()
+    os.makedirs(os.path.dirname(save_path), exist_ok=True)
+    plt.savefig(save_path, dpi=150, facecolor="#FFFFFF")
+    plt.close(fig)
+
+    print(f"🎯 Смещённая Доска Гальтона (p = {p_right}, N = {num_balls} шариков):")
+    print(f"   • Средний индекс столбца (μ): {mu:.2f} (против {mu_unbiased:.1f} при p = 0.5)")
+    print(f"   • Стандартное отклонение (σ): {sigma:.2f}")
+    print(f"   • Итоговый массив bins: {bins.tolist()}")
+    print(f"📊 Гистограмма смещённой доски сохранена в {save_path}")
+
+    return {"bins": bins, "mu": mu, "sigma": sigma, "save_path": save_path}
+
+
 if __name__ == "__main__":
-    compare_ball_counts([100, 1000, 10000], rows=14, p_right=0.5, save_path="assets/galton_ball_counts.png")
+    simulate_biased_galton_board(num_balls=5000, rows=14, p_right=0.7, save_path="assets/galton_biased_07.png")
