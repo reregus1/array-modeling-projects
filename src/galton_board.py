@@ -200,20 +200,84 @@ def save_bins_json(bins: np.ndarray, filepath: str = "data/galton_bins_1000.json
     with open(filepath, "w", encoding="utf-8") as f:
         json.dump(bins.tolist(), f, ensure_ascii=False, indent=4)
 
+
+
+def compare_ball_counts(
+    ball_counts: list[int] = None,
+    rows: int = 14,
+    p_right: float = 0.5,
+    save_path: str = "assets/galton_ball_counts.png"
+) -> dict[int, float]:
+    """Проводит симуляции для 100, 1000 и 10000 шариков и строит 3 субплота в grayscale (Задание 25)."""
+    ball_counts = ball_counts or [100, 1000, 10000]
+    n_bins = rows + 1
+    indices = np.arange(n_bins)
+    theo_probs, mu, sigma = calculate_theoretical_normal(n_bins, p_right=p_right)
+
+    x_smooth = np.linspace(0, n_bins - 1, 300)
+    y_smooth = norm.pdf(x_smooth, loc=mu, scale=sigma)
+
+    fig, axes = plt.subplots(1, len(ball_counts), figsize=(15, 5.2), sharey=True, facecolor="#FFFFFF")
+    mae_by_count: dict[int, float] = {}
+
+    print("📊 === ВЛИЯНИЕ КОЛИЧЕСТВА ШАРИКОВ НА СХОДСТВО С НОРМАЛЬНЫМ РАСПРЕДЕЛЕНИЕМ ===")
+    for idx, (ax, count) in enumerate(zip(axes, ball_counts)):
+        bins = simulate_galton_board(num_balls=count, rows=rows, p_right=p_right, seed=42 + idx)
+        emp_probs = normalize_bins(bins)
+        mae = float(np.mean(np.abs(emp_probs - theo_probs)))
+        mae_by_count[count] = mae
+        print(f"   • N = {count:>5} шариков | Средняя абс. ошибка (MAE) от кривой Гаусса: {mae:.5f}")
+
+        ax.set_facecolor("#F8F8F8")
+        ax.bar(
+            indices,
+            emp_probs,
+            color="#8C8C8C",
+            edgecolor="#1A1A1A",
+            linewidth=1.0,
+            width=0.76,
+            label="Эмпирическая" if idx == 0 else None,
+            zorder=2
+        )
+        ax.plot(
+            x_smooth,
+            y_smooth,
+            color="#111111",
+            linewidth=2.2,
+            label="Кривая Гаусса" if idx == 0 else None,
+            zorder=4
+        )
+
+        ax.set_title(f"N = {count} шариков\n(MAE = {mae:.4f})", fontsize=11.5, fontweight="bold", color="#111111")
+        ax.set_xlabel("Номер столбца", fontsize=10, fontweight="bold", color="#111111")
+        if idx == 0:
+            ax.set_ylabel("Эмпирическая вероятность", fontsize=10.5, fontweight="bold", color="#111111")
+            ax.legend(loc="upper right", frameon=True, facecolor="#FFFFFF", edgecolor="#888888", fontsize=9)
+
+        ax.set_xticks(indices[::2])
+        ax.grid(axis="y", linestyle="--", linewidth=0.7, color="#CCCCCC", zorder=0)
+        ax.tick_params(colors="#222222")
+        for spine in ax.spines.values():
+            spine.set_color("#424242")
+
+    max_y = float(np.max(y_smooth)) * 1.28
+    axes[0].set_ylim(0, max_y)
+
+    fig.suptitle(
+        "Сходимость распределения Доски Гальтона к кривой Гаусса при росте числа шариков (Grayscale)",
+        fontsize=13.5,
+        fontweight="bold",
+        color="#111111",
+        y=1.02
+    )
+
+    plt.tight_layout()
+    os.makedirs(os.path.dirname(save_path), exist_ok=True)
+    plt.savefig(save_path, dpi=150, bbox_inches="tight", facecolor="#FFFFFF")
+    plt.close(fig)
+    print(f"\n📈 График с 3 субплотами (100, 1000, 10000 шариков) сохранён в {save_path}")
+    return mae_by_count
+
+
 if __name__ == "__main__":
-    if os.path.exists("data/galton_bins_1000.json"):
-        with open("data/galton_bins_1000.json", "r", encoding="utf-8") as f:
-            bins = np.array(json.load(f))
-    else:
-        bins = simulate_galton_board(num_balls=1000, rows=14, p_right=0.5, seed=42)
-        save_bins_json(bins, "data/galton_bins_1000.json")
-
-    emp_probs = normalize_bins(bins)
-    theo_probs, mu, sigma = calculate_theoretical_normal(len(bins), p_right=0.5)
-
-    print(f"📐 Параметры теоретического нормального распределения: μ = {mu:.2f}, σ = {sigma:.4f}")
-    print("\nСравнение вероятностей по столбцам (Эмпирическая vs Теоретическая):")
-    for idx, (ep, tp) in enumerate(zip(emp_probs, theo_probs)):
-        print(f"   • Столбец {idx:>2}: P_эмп = {ep:.4f} | P_теор = {tp:.4f} | Разница = {abs(ep - tp):.4f}")
-
-    plot_empirical_vs_theoretical(bins, p_right=0.5, save_path="assets/galton_theoretical_fit.png")
+    compare_ball_counts([100, 1000, 10000], rows=14, p_right=0.5, save_path="assets/galton_ball_counts.png")
