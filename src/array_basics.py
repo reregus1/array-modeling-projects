@@ -191,10 +191,27 @@ def load_array_json(filepath: str = "data/array_50.json") -> np.ndarray:
     with open(filepath, "r", encoding="utf-8") as f:
         return np.array(json.load(f))
 
+
+
+def insertion_sort(arr: np.ndarray | list, verbose: bool = False) -> list[int]:
+    """Сортировка вставками: вставляет каждый элемент в уже отсортированную часть массива (Задание 14)."""
+    data = [int(x) for x in arr]
+    for i in range(1, len(data)):
+        key = data[i]
+        j = i - 1
+        while j >= 0 and data[j] > key:
+            data[j + 1] = data[j]
+            j -= 1
+        data[j + 1] = key
+        if verbose:
+            print(f"   Вставка {key:>4} -> позиция {j + 1}: {data}")
+    return data
+
+
 if __name__ == "__main__":
     arr_50 = load_array_json("data/array_50.json")
-    print("🎯 Пошаговая демонстрация сортировки выбором (первые 10 элементов):")
-    selection_sort(arr_50[:10], verbose=True)
+    print("📌 Пошаговая демонстрация сортировки вставками (первые 10 элементов):")
+    insertion_sort(arr_50[:10], verbose=True)
 
-    full_sorted = selection_sort(arr_50, verbose=False)
-    print(f"\n✅ Полный массив из Задания 1 (50 элементов) после сортировки выбором:\n{full_sorted}")
+    full_sorted = insertion_sort(arr_50, verbose=False)
+    print(f"\n✅ Полный массив из Задания 1 (50 элементов) после сортировки вставками:\n{full_sorted}")
