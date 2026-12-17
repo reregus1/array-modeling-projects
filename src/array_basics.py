@@ -135,6 +135,30 @@ def binary_search(sorted_arr: np.ndarray | list, target: int) -> tuple[int, int]
 
     return -1, steps
 
+def bubble_sort_visualized(arr: np.ndarray | list, verbose: bool = True) -> list[int]:
+    """Сортировка пузырьком с выводом массива после каждого прохода внешнего цикла (Задание 12)."""
+    data = [int(x) for x in arr]
+    n = len(data)
+    if verbose:
+        print(f"🫧 Старт сортировки пузырьком: {data}")
+
+    for i in range(n - 1):
+        swapped = False
+        for j in range(n - 1 - i):
+            if data[j] > data[j + 1]:
+                data[j], data[j + 1] = data[j + 1], data[j]
+                swapped = True
+
+        if verbose:
+            print(f"   Проход {i + 1:>2}: {data}")
+
+        if not swapped:
+            if verbose:
+                print(f"   ✅ Массив полностью отсортирован досрочно на проходе {i + 1}!")
+            break
+
+    return data
+
 def save_array_json(arr: np.ndarray, filepath: str) -> None:
     """Сохраняет одномерный массив в JSON-файл."""
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
@@ -150,26 +174,6 @@ def load_array_json(filepath: str = "data/array_50.json") -> np.ndarray:
 
 if __name__ == "__main__":
     arr_50 = load_array_json("data/array_50.json")
-    sorted_50 = np.sort(arr_50)
-
-    print("📈 Отсортированный по возрастанию массив (50 элементов):")
-    print(sorted_50)
-
-    # Сравниваем линейный и бинарный поиск на элементе ближе к концу и отсутствующем числе
-    target_found = int(sorted_50[42])
-    target_missing = 500
-
-    lin_idx_1, lin_steps_1 = linear_search_with_steps(sorted_50, target_found)
-    bin_idx_1, bin_steps_1 = binary_search(sorted_50, target_found)
-
-    lin_idx_2, lin_steps_2 = linear_search_with_steps(sorted_50, target_missing)
-    bin_idx_2, bin_steps_2 = binary_search(sorted_50, target_missing)
-
-    print("\n⚡ Сравнение количества шагов линейного и бинарного поиска:")
-    print(f"1. Поиск существующего числа {target_found} (индекс {bin_idx_1}):")
-    print(f"   • Линейный поиск: индекс = {lin_idx_1}, шагов = {lin_steps_1}")
-    print(f"   • Бинарный поиск: индекс = {bin_idx_1}, шагов = {bin_steps_1} (быстрее в {lin_steps_1 / bin_steps_1:.1f} раза)")
-
-    print(f"2. Поиск отсутствующего числа {target_missing}:")
-    print(f"   • Линейный поиск: индекс = {lin_idx_2}, шагов = {lin_steps_2}")
-    print(f"   • Бинарный поиск: индекс = {bin_idx_2}, шагов = {bin_steps_2} (быстрее в {lin_steps_2 / bin_steps_2:.1f} раза)")
+    sample = arr_50[:12]
+    sorted_sample = bubble_sort_visualized(sample, verbose=True)
+    print(f"\n🎯 Итоговый отсортированный срез: {sorted_sample}")
