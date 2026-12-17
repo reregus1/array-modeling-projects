@@ -401,6 +401,71 @@ def launch_interactive_safety_widget(filepath: str = "data/fireworks_params.json
     display(ui)
 
 
+
+
+def save_final_safety_report(
+    heights: np.ndarray,
+    delays: np.ndarray,
+    spreads: np.ndarray,
+    safe_height: float = 120.0,
+    safe_spread: float = 25.0,
+    csv_path: str = "data/safety_report.csv"
+) -> "pd.DataFrame":
+    """Сохраняет итоговый отчёт о безопасности (таблицу из Задания 34 + опасные залпы) в CSV (Задание 36)."""
+    import pandas as pd
+
+    # 1. Статистическая таблица из Задания 34
+    stats_df = generate_statistical_report(
+        heights,
+        spreads,
+        csv_path="data/fireworks_stats_report.csv"
+    )
+    stats_df.insert(0, "Раздел отчёта", "Статистика параметров (Задание 34)")
+
+    # 2. Список всех опасных залпов (высота > 120 м или радиус разлёта > 25 м)
+    dangerous_rows = []
+    for idx in range(len(heights)):
+        h = float(heights[idx])
+        d = float(delays[idx])
+        s = float(spreads[idx])
+
+        reasons = []
+        if h > safe_height:
+            reasons.append(f"Высота > {safe_height:.0f} м")
+        if s > safe_spread:
+            reasons.append(f"Радиус > {safe_spread:.0f} м")
+
+        if reasons:
+            dangerous_rows.append({
+                "Раздел отчёта": "Опасный залп",
+                "Параметр": f"Залп #{idx}",
+                "Индекс залпа": int(idx),
+                "Высота (м)": round(h, 2),
+                "Задержка (с)": round(d, 2),
+                "Радиус разлёта (м)": round(s, 2),
+                "Статус / Причина": "; ".join(reasons)
+            })
+
+    danger_df = pd.DataFrame(dangerous_rows)
+
+    # Объединяем статистику и список опасных залпов в единую таблицу CSV
+    final_df = pd.concat([stats_df, danger_df], ignore_index=True)
+
+    os.makedirs(os.path.dirname(csv_path), exist_ok=True)
+    final_df.to_csv(csv_path, index=False, encoding="utf-8")
+
+    print(f"\n📋 === ИТОГОВЫЙ ОТЧЁТ О БЕЗОПАСНОСТИ СОХРАНЁН В {csv_path} ===")
+    print(f"Всего опасных залпов в отчёте: {len(danger_df)} из {len(heights)}")
+    return final_df
+
+
 if __name__ == "__main__":
     heights, delays, spreads = load_firework_params("data/fireworks_params.json")
-    df_stats = generate_statistical_report(heights, spreads, csv_path="data/fireworks_stats_report.csv")
+    save_final_safety_report(
+        heights,
+        delays,
+        spreads,
+        safe_height=120.0,
+        safe_spread=25.0,
+        csv_path="data/safety_report.csv"
+    )
