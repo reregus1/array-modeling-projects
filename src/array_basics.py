@@ -251,18 +251,35 @@ def merge_sorted_arrays(arr1: np.ndarray | list, arr2: np.ndarray | list) -> np.
     return np.array(merged)
 
 
+
+
+def find_second_maximum(arr: np.ndarray | list) -> int:
+    """Находит второй по величине элемент в массиве за один проход O(N) без сортировки (Задание 18)."""
+    if len(arr) < 2:
+        raise ValueError("В массиве должно быть минимум 2 элемента.")
+
+    first_max = float("-inf")
+    second_max = float("-inf")
+
+    for item in arr:
+        val = int(item)
+        if val > first_max:
+            second_max = first_max
+            first_max = val
+        elif first_max > val > second_max:
+            second_max = val
+
+    if second_max == float("-inf"):
+        raise ValueError("Все элементы массива одинаковы — второго по величине элемента нет.")
+
+    return int(second_max)
+
+
 if __name__ == "__main__":
-    a = [-15, -3, 0, 12, 45, 88]
-    b = [-20, -3, 5, 19, 45, 100]
-    merged_demo = merge_sorted_arrays(a, b)
-    print("🧪 Тест слияния двух отсортированных массивов (без sort):")
-    print(f"   • Массив A: {a}")
-    print(f"   • Массив B: {b}")
-    print(f"   • Итог:     {merged_demo.tolist()}")
+    demo = [15, 42, 7, 42, 29, 38, 11]
+    print(f"🧪 Проверка на примере {demo}: второй максимум = {find_second_maximum(demo)}")
 
     arr_50 = load_array_json("data/array_50.json")
-    part_1 = np.sort(arr_50[:25])
-    part_2 = np.sort(arr_50[25:])
-    merged_50 = merge_sorted_arrays(part_1, part_2)
-    print(f"\n🔗 Слияние двух отсортированных половин массива из Задания 1 ({len(merged_50)} элементов):")
-    print(merged_50)
+    second_max_50 = find_second_maximum(arr_50)
+    print(f"\n🥈 Поиск второго максимального элемента в массиве из Задания 1 за один проход O(N):")
+    print(f"   • Второй по величине элемент: {second_max_50}")
