@@ -83,6 +83,21 @@ def cyclic_shift_right(arr: np.ndarray | list, shift: int = 3) -> np.ndarray:
         return data.copy()
     return np.concatenate((data[-k:], data[:-k]))
 
+def reverse_array_manual(arr: np.ndarray | list) -> np.ndarray:
+    """Разворачивает массив вручную методом двух указателей без reverse() и [::-1] (Задание 9)."""
+    result = np.array(arr, copy=True)
+    left = 0
+    right = len(result) - 1
+
+    while left < right:
+        temp = result[left]
+        result[left] = result[right]
+        result[right] = temp
+        left += 1
+        right -= 1
+
+    return result
+
 def save_array_json(arr: np.ndarray, filepath: str) -> None:
     """Сохраняет одномерный массив в JSON-файл."""
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
@@ -97,11 +112,10 @@ def load_array_json(filepath: str = "data/array_50.json") -> np.ndarray:
         return np.array(json.load(f))
 
 if __name__ == "__main__":
-    demo = [1, 2, 3, 4, 5]
-    print(f"🧪 Проверка на примере: {demo} -> {cyclic_shift_right(demo, shift=3).tolist()}")
-
     arr_50 = load_array_json("data/array_50.json")
-    shifted_50 = cyclic_shift_right(arr_50, shift=3)
-    print("\n➡️ Циклический сдвиг массива из Задания 1 вправо на 3 позиции:")
-    print(f"   • До сдвига (первые 6):    {arr_50[:6]}")
-    print(f"   • После сдвига (первые 6): {shifted_50[:6]}")
+    reversed_50 = reverse_array_manual(arr_50)
+
+    print("🔁 Реверс массива вручную (без reverse() и срезов [::-1]):")
+    print(f"   • Исходный (первые 10):    {arr_50[:10]}")
+    print(f"   • Развёрнутый (последние 10): {reversed_50[-10:]}")
+    print(f"\n📋 Полный развёрнутый массив:\n{reversed_50}")
