@@ -33,8 +33,6 @@ def save_firework_params(
     with open(filepath, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=4)
 
-
-
 def load_firework_params(filepath: str = "data/fireworks_params.json") -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Загружает массивы параметров фейерверка из JSON-файла."""
     if not os.path.exists(filepath):
@@ -62,7 +60,6 @@ def analyze_height_safety(
 
     print(f"🛡️ === АНАЛИЗ БЕЗОПАСНОСТИ ПО ВЫСОТЕ (ЛИМИТ: {safe_limit} М) ===")
     print(f"Всего залпов: {total_count} | Превышают лимит: {unsafe_count} ({unsafe_pct:.1f}%)")
-    print("\n📋 Залпы с превышением безопасной высоты (индекс -> высота):")
     for idx, val in zip(unsafe_indices, unsafe_values):
         print(f"   • Залп #{int(idx):>2}: {val:.2f} м")
 
@@ -79,9 +76,6 @@ def analyze_height_safety(
         "is_dangerous": is_dangerous,
     }
 
-
-
-
 def analyze_spread_safety(
     spreads: np.ndarray,
     max_safe_spread: float = 25.0
@@ -96,7 +90,6 @@ def analyze_spread_safety(
 
     print(f"📏 === АНАЛИЗ БЕЗОПАСНОСТИ ПО РАДИУСУ РАЗЛЁТА (ЛИМИТ: {max_safe_spread} М) ===")
     print(f"Всего залпов: {len(spreads)} | Помечено «Требует увеличения дистанции»: {flagged_count}\n")
-    print("📋 Список помеченных залпов:")
     for idx in flagged_indices:
         print(f"   • Залп #{idx:>2}: радиус = {spreads[idx]:.2f} м -> [{statuses[idx]}]")
 
@@ -107,7 +100,40 @@ def analyze_spread_safety(
         "flagged_count": flagged_count,
     }
 
+def sync_sort_fireworks_by_delay(
+    heights: np.ndarray,
+    delays: np.ndarray,
+    spreads: np.ndarray
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Синхронно сортирует delays по возрастанию методом выбора, перемещая heights и spreads (Задание 31)."""
+    h_sorted = np.array(heights, copy=True)
+    d_sorted = np.array(delays, copy=True)
+    s_sorted = np.array(spreads, copy=True)
+    n = len(d_sorted)
+
+    for i in range(n - 1):
+        min_idx = i
+        for j in range(i + 1, n):
+            if d_sorted[j] < d_sorted[min_idx]:
+                min_idx = j
+
+        if min_idx != i:
+            d_sorted[i], d_sorted[min_idx] = d_sorted[min_idx], d_sorted[i]
+            h_sorted[i], h_sorted[min_idx] = h_sorted[min_idx], h_sorted[i]
+            s_sorted[i], s_sorted[min_idx] = s_sorted[min_idx], s_sorted[i]
+
+    return h_sorted, d_sorted, s_sorted
 
 if __name__ == "__main__":
     heights, delays, spreads = load_firework_params("data/fireworks_params.json")
-    analyze_spread_safety(spreads, max_safe_spread=25.0)
+    h_sorted, d_sorted, s_sorted = sync_sort_fireworks_by_delay(heights, delays, spreads)
+    save_firework_params(h_sorted, d_sorted, s_sorted, "data/fireworks_sorted.json")
+
+    print("⏱️ === СИНХРОННАЯ СОРТИРОВКА ЗАЛПОВ ПО ВРЕМЕНИ ЗАПУСКА (SELECTION SORT) ===")
+    print(f"{'Порядок':<8} | {'Задержка (с)':<14} | {'Высота (м)':<12} | {'Радиус (м)':<12}")
+    print("-" * 54)
+    for idx in range(12):
+        print(f"#{idx + 1:<7} | {d_sorted[idx]:>10.2f} с   | {h_sorted[idx]:>8.2f} м   | {s_sorted[idx]:>8.2f} м")
+    print("...")
+    print(f"#{len(d_sorted):<7} | {d_sorted[-1]:>10.2f} с   | {h_sorted[-1]:>8.2f} м   | {s_sorted[-1]:>8.2f} м")
+    print("\n💾 Отсортированные массивы сохранены в data/fireworks_sorted.json")
