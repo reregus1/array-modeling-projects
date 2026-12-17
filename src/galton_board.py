@@ -40,6 +40,14 @@ def simulate_galton_board(
 
     return bins
 
+def normalize_bins(bins: np.ndarray | list) -> np.ndarray:
+    """Нормализует массив bins, возвращая эмпирические вероятности попадания в каждый столбец (Задание 23)."""
+    data = np.asarray(bins, dtype=float)
+    total_balls = float(np.sum(data))
+    if total_balls == 0.0:
+        return np.zeros_like(data, dtype=float)
+    return data / total_balls
+
 def plot_galton_histogram(
     bins: np.ndarray,
     save_path: str = "assets/galton_histogram.png"
@@ -61,7 +69,6 @@ def plot_galton_histogram(
         zorder=3
     )
 
-    # Подписи количества шариков над каждым столбцом
     max_h = max(bins) if len(bins) > 0 else 1
     for bar, count in zip(bars, bins):
         if count > 0:
@@ -114,4 +121,11 @@ if __name__ == "__main__":
         bins = simulate_galton_board(num_balls=1000, rows=14, p_right=0.5, seed=42)
         save_bins_json(bins, "data/galton_bins_1000.json")
 
-    plot_galton_histogram(bins, save_path="assets/galton_histogram.png")
+    empirical_probs = normalize_bins(bins)
+    save_bins_json(empirical_probs, "data/galton_probs_1000.json")
+
+    print("📊 Эмпирические вероятности попадания шарика в каждый столбец:")
+    for idx, (cnt, prob) in enumerate(zip(bins, empirical_probs)):
+        print(f"   • Столбец {idx:>2}: {int(cnt):>3} шариков -> P = {prob:.4f} ({prob * 100:>5.2f}%)")
+
+    print(f"\n✅ Сумма всех эмпирических вероятностей: {np.sum(empirical_probs):.4f}")
