@@ -1,0 +1,23 @@
+[
+    {
+        "operation": "Сумма элементов (sum)",
+        "array_size": 1000000,
+        "python_loop_ms": 83.0004,
+        "numpy_vectorized_ms": 0.475,
+        "speedup_factor": 174.7
+    },
+    {
+        "operation": "Поиск максимума (max)",
+        "array_size": 1000000,
+        "python_loop_ms": 46.6414,
+        "numpy_vectorized_ms": 0.4925,
+        "speedup_factor": 94.7
+    },
+    {
+        "operation": "Фильтрация чётных (filter)",
+        "array_size": 1000000,
+        "python_loop_ms": 105.3488,
+        "numpy_vectorized_ms": 31.3368,
+        "speedup_factor": 3.4
+    }
+]
