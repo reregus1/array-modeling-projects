@@ -4,6 +4,7 @@ import json
 import os
 import random
 import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
 from scipy.stats import norm
 
@@ -371,5 +372,59 @@ def simulate_biased_galton_board(
     return {"bins": bins, "mu": mu, "sigma": sigma, "save_path": save_path}
 
 
+
+
+def export_galton_to_csv(
+    csv_path: str = "data/galton_simulation.csv",
+    rows: int = 14
+) -> "pd.DataFrame":
+    """Сохраняет массивы bins, вероятности и параметры симуляций в CSV через pandas (Задание 27)."""
+    import pandas as pd
+
+    experiments = [
+        {"experiment": "sym_100", "num_balls": 100, "p_right": 0.5, "seed": 42},
+        {"experiment": "sym_1000", "num_balls": 1000, "p_right": 0.5, "seed": 42},
+        {"experiment": "sym_10000", "num_balls": 10000, "p_right": 0.5, "seed": 44},
+        {"experiment": "biased_5000", "num_balls": 5000, "p_right": 0.7, "seed": 42},
+    ]
+
+    records = []
+    n_bins = rows + 1
+
+    for exp in experiments:
+        bins = simulate_galton_board(
+            num_balls=exp["num_balls"],
+            rows=rows,
+            p_right=exp["p_right"],
+            seed=exp["seed"],
+        )
+        emp_probs = normalize_bins(bins)
+        theo_probs, mu, sigma = calculate_theoretical_normal(n_bins, p_right=exp["p_right"])
+
+        for bin_idx in range(n_bins):
+            records.append({
+                "experiment": exp["experiment"],
+                "num_balls": exp["num_balls"],
+                "rows": rows,
+                "p_right": exp["p_right"],
+                "mu": round(mu, 4),
+                "sigma": round(sigma, 4),
+                "bin_index": bin_idx,
+                "ball_count": int(bins[bin_idx]),
+                "empirical_prob": round(float(emp_probs[bin_idx]), 6),
+                "theoretical_prob": round(float(theo_probs[bin_idx]), 6),
+                "abs_error": round(abs(float(emp_probs[bin_idx]) - float(theo_probs[bin_idx])), 6),
+            })
+
+    df = pd.DataFrame(records)
+    os.makedirs(os.path.dirname(csv_path), exist_ok=True)
+    df.to_csv(csv_path, index=False, encoding="utf-8")
+
+    print(f"💾 Результаты симуляций Доски Гальтона ({len(df)} строк) сохранены в {csv_path}!")
+    print("\n--- Первые 10 строк data/galton_simulation.csv ---")
+    print(df.head(10).to_string(index=False))
+    return df
+
+
 if __name__ == "__main__":
-    simulate_biased_galton_board(num_balls=5000, rows=14, p_right=0.7, save_path="assets/galton_biased_07.png")
+    export_galton_to_csv(csv_path="data/galton_simulation.csv", rows=14)
