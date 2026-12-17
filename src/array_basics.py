@@ -208,10 +208,29 @@ def insertion_sort(arr: np.ndarray | list, verbose: bool = False) -> list[int]:
     return data
 
 
-if __name__ == "__main__":
-    arr_50 = load_array_json("data/array_50.json")
-    print("📌 Пошаговая демонстрация сортировки вставками (первые 10 элементов):")
-    insertion_sort(arr_50[:10], verbose=True)
 
-    full_sorted = insertion_sort(arr_50, verbose=False)
-    print(f"\n✅ Полный массив из Задания 1 (50 элементов) после сортировки вставками:\n{full_sorted}")
+
+def remove_duplicates(arr: np.ndarray | list) -> np.ndarray:
+    """Удаляет повторяющиеся элементы из массива, сохраняя исходный порядок (Задание 16)."""
+    seen: set[int] = set()
+    unique_items: list[int] = []
+
+    for item in arr:
+        val = int(item)
+        if val not in seen:
+            seen.add(val)
+            unique_items.append(val)
+
+    return np.array(unique_items)
+
+
+if __name__ == "__main__":
+    demo = [4, 2, 7, 2, 4, 9, 1, 7, 3]
+    print(f"🧪 Проверка на примере: {demo} -> {remove_duplicates(demo).tolist()}")
+
+    arr_50 = load_array_json("data/array_50.json")
+    unique_50 = remove_duplicates(arr_50)
+    print(f"\n🧹 Удаление дубликатов из массива Задания 1:")
+    print(f"   • Было элементов:  {len(arr_50)}")
+    print(f"   • Стало уникальных: {len(unique_50)} (порядок сохранён)")
+    print(f"   • Результат: {unique_50}")
